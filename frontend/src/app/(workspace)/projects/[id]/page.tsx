@@ -249,8 +249,12 @@ export default function ProjectPage() {
               task={task}
               busy={busy}
               onStatus={(current, nextStatus) => run(() => dispatch(updateTask({ id: current._id, updates: { status: nextStatus } })).unwrap())}
-              onSave={(current, values) => run(() => dispatch(updateTask({ id: current._id, updates: values })).unwrap())}
-              onDelete={(current) => run(() => dispatch(deleteTask(current._id)).unwrap())}
+              onSave={async (current, values) => {
+                await run(() => dispatch(updateTask({ id: current._id, updates: values })).unwrap())
+              }}
+              onDelete={async (current) => {
+                await run(() => dispatch(deleteTask(current._id)).unwrap())
+              }}
             />
           ))}
         </div>
