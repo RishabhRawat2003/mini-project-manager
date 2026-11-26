@@ -16,13 +16,26 @@ export default function TaskRow({
 }: {
   task: Task
   busy: boolean
-  onStatus: (task: Task, status: TaskStatus) => Promise<void>
+  onStatus: (task: Task, status: TaskStatus) => Promise<boolean>
   onSave: (task: Task, values: TaskDraft) => Promise<void>
   onDelete: (task: Task) => Promise<void>
 }) {
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [savingStatus, setSavingStatus] = useState<TaskStatus | null>(null)
   const overdue = isOverdue(task.dueDate, task.status)
+  const shownStatus = savingStatus ?? task.status
+
+  useEffect(() => {
+    if (savingStatus && task.status === savingStatus) setSavingStatus(null)
+  }, [savingStatus, task.status])
+
+  async function changeStatus(nextStatus: TaskStatus) {
+    if (nextStatus === shownStatus || savingStatus) return
+    setSavingStatus(nextStatus)
+    const saved = await onStatus(task, nextStatus)
+    if (!saved) setSavingStatus(null)
+  }
 
   useEffect(() => {
     if ((!editing && !confirming) || busy) return undefined
@@ -45,18 +58,25 @@ export default function TaskRow({
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-start gap-2 md:justify-end">
-        <label>
+        <label className="inline-flex items-center gap-2">
           <span className="sr-only">Status for {task.title}</span>
           <select
             className={`${control} w-auto min-w-[150px]`}
-            value={task.status}
-            disabled={busy}
-            onChange={(event) => onStatus(task, event.target.value as TaskStatus)}
+            value={shownStatus}
+            disabled={busy || savingStatus !== null}
+            aria-busy={savingStatus !== null}
+            onChange={(event) => changeStatus(event.target.value as TaskStatus)}
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
           </select>
+          {savingStatus ? (
+            <span className="inline-flex items-center gap-1.5 text-sm text-[#5c564e]" role="status">
+              <span className="size-3.5 animate-spin rounded-full border-2 border-[#d9d0c3] border-t-[#1c1916]" aria-hidden="true" />
+              Saving…
+            </span>
+          ) : null}
         </label>
         <button className={btnGhost} type="button" disabled={busy} onClick={() => { setConfirming(false); setEditing(true) }}>
           Edit

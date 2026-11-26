@@ -60,9 +60,11 @@ export default function ProjectPage() {
     try {
       await work()
       setReloadKey((value) => value + 1)
+      return true
     } catch (workError) {
       const message = typeof workError === 'object' && workError && 'message' in workError ? String(workError.message) : 'Could not save that change.'
       setActionError(message)
+      return false
     } finally {
       setBusy(false)
     }
