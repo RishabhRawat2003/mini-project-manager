@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background: #f4f0e7;
+  }
+
+  body {
+    @apply min-h-screen bg-paper font-sans text-base text-ink antialiased;
+    background-image: radial-gradient(900px 420px at 0% -10%, rgba(156, 52, 24, 0.08), transparent 55%);
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-medium tracking-tight;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  ::selection {
+    background: #f3c7b8;
+  }
+}
